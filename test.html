@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 WRAPPED — THISBOWL Parramatta Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --story-grad: radial-gradient(circle at 15% 15%, #ff6b6b 0%, transparent 55%),
+                    radial-gradient(circle at 85% 85%, #ff9f43 0%, transparent 55%),
+                    linear-gradient(160deg, #0b0d12 0%, #161822 100%);
+      --ambient-grad: linear-gradient(135deg, #ff6b6b 0%, #161822 50%, #ff9f43 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07080c;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Anton', 'Space Grotesk', sans-serif;
+      letter-spacing: -0.02em;
+      line-height: 0.92;
+      text-transform: uppercase;
+    }
+
+    .font-grotesk {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+
+    /* Blurred ambient backdrop on desktop */
+    .ambient-backdrop {
+      position: fixed;
+      inset: -20%;
+      background: var(--ambient-grad);
+      filter: blur(90px) saturate(1.4);
+      opacity: 0.55;
+      transition: background 900ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* 9:16 Stage */
+    .stage-shell {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--story-grad);
+      transition: background 850ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 640px) {
+      .story-frame {
+        width: min(440px, 56.25dvh);
+        height: min(782px, 96dvh);
+        border-radius: 34px;
+        box-shadow:
+          0 30px 90px rgba(0, 0, 0, 0.72),
+          0 0 0 1px rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    /* Frosted glass bento surface */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 9999px;
+    }
+
+    /* Equalizer bars */
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      width: 3px;
+      height: 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      transform-origin: bottom;
+      transform: scaleY(0.28);
+      transition: opacity 200ms ease;
+    }
+    .eq-active .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite 0.0s; }
+    .eq-active .eq-bar:nth-child(2) { animation: eqBounce 0.55s ease-in-out infinite 0.18s; }
+    .eq-active .eq-bar:nth-child(3) { animation: eqBounce 0.8s ease-in-out infinite 0.32s; }
+
+    /* Story Slide Transitions */
+    .story-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateX(28px) scale(0.985);
+      pointer-events: none;
+      transition:
+        opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 78px 22px 86px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .story-slide::-webkit-scrollbar { display: none; }
+
+    .story-slide.is-active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+    .story-slide.is-prev {
+      opacity: 0;
+      transform: translateX(-28px) scale(0.985);
+    }
+
+    /* Animated bar fill */
+    .bar-fill {
+      width: 0%;
+      transition: width 950ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle float for cover badge */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-6px) rotate(1deg); }
+    }
+    .float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    /* Crown bounce & podium rise for Shift Leaderboard */
+    @keyframes crownFloat {
+      0%, 100% { transform: translateY(0px) rotate(-4deg) scale(1); }
+      50% { transform: translateY(-6px) rotate(4deg) scale(1.08); }
+    }
+    .crown-float {
+      animation: crownFloat 2.1s ease-in-out infinite;
+    }
