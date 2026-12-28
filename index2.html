@@ -133,7 +133,7 @@
         transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
-      padding: 78px 22px 86px;
+      padding: 78px 22px 86px; /* Safe zones below progress/header & above bottom controls */
       overflow-y: auto;
       scrollbar-width: none;
     }
@@ -149,6 +149,21 @@
       transform: translateX(-28px) scale(0.985);
     }
 
+    /* Scrapbook tape & tilt */
+    .tape-strip {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 54px;
+      height: 15px;
+      background: rgba(255, 248, 220, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      z-index: 5;
+      border-radius: 3px;
+    }
+
     /* Animated bar fill */
     .bar-fill {
       width: 0%;
@@ -162,6 +177,29 @@
     }
     .float-slow {
       animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    /* Avocado float & mini accent animations */
+    @keyframes avoBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-9px) rotate(2.5deg); }
+    }
+    .avo-bob {
+      animation: avoBob 3.6s ease-in-out infinite;
+    }
+    @keyframes avoOrbit {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(10deg); }
+    }
+    .avo-orbit {
+      animation: avoOrbit 4.2s ease-in-out infinite;
+    }
+    @keyframes avoPopIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .avo-pop-in {
+      animation: avoPopIn 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Crown bounce & podium rise for Shift Leaderboard */
@@ -275,9 +313,17 @@
       100% { transform: translateX(0); }
     }
 
-    .marquee-rtl { animation: marqueeRTL 28s linear infinite; }
-    .marquee-ltr { animation: marqueeLTR 32s linear infinite; }
-    .marquee-rtl-slow { animation: marqueeRTL 34s linear infinite; }
+    .marquee-rtl {
+      animation: marqueeRTL 28s linear infinite;
+    }
+
+    .marquee-ltr {
+      animation: marqueeLTR 32s linear infinite;
+    }
+
+    .marquee-rtl-slow {
+      animation: marqueeRTL 34s linear infinite;
+    }
 
     .marquee-card {
       width: 96px;
@@ -298,31 +344,6 @@
     .score-pop {
       animation: scorePop 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-
-    /* Hidden Admin Dashboard Overlay */
-    #adminDashboard {
-      position: absolute;
-      inset: 0;
-      z-index: 80;
-      background: radial-gradient(circle at 15% 10%, rgba(244, 63, 94, 0.25) 0%, transparent 50%),
-                  radial-gradient(circle at 85% 90%, rgba(139, 92, 246, 0.28) 0%, transparent 50%),
-                  rgba(7, 8, 12, 0.94);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.97);
-      transition: opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
-      flex-direction: column;
-      padding: 24px 20px;
-      overflow-y: auto;
-    }
-    #adminDashboard.is-open {
-      opacity: 1;
-      pointer-events: auto;
-      transform: scale(1);
-    }
   </style>
 </head>
 <body>
@@ -333,7 +354,7 @@
     <main id="storyFrame" class="story-frame select-none" aria-label="2026 Wrapped Story">
       <!-- Top Chrome: Segmented Progress Bars + Header Controls -->
       <header class="absolute top-0 inset-x-0 z-40 px-4 pt-3.5 pb-2 bg-gradient-to-b from-black/65 via-black/25 to-transparent">
-        <div id="progressBars" class="grid grid-cols-9 gap-1 mb-3"></div>
+        <div id="progressBars" class="grid grid-cols-10 gap-1 mb-3"></div>
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <button id="musicToggle" type="button" class="glass-pill px-3 py-1.5 flex items-center gap-2 text-xs font-bold text-white hover:bg-white/20 active:scale-95 transition cursor-pointer" aria-label="Toggle Music">
@@ -476,9 +497,9 @@
               <div class="bar-fill h-full rounded-full bg-white/65" data-pct="65"></div>
             </div>
           </div>
-        </div>
 
-        <!-- Secondary Bento Tile -->
+          <div class="space-y-1">
+        <!-- Secondary Bento Tile (Creative Redesign) -->
         <div class="grid grid-cols-1 gap-2.5">
           <div class="relative overflow-hidden rounded-3xl p-4 bg-gradient-to-br from-amber-300/25 via-orange-500/20 to-rose-500/25 border border-amber-200/35 shadow-xl">
             <div class="flex items-center justify-between gap-3">
@@ -566,6 +587,7 @@
         <!-- Animated Podium with Crown (#1 Emily, #2 Ramesh, #3 Ashma) -->
         <div class="glass-card px-3 pt-4 pb-3">
           <div class="grid grid-cols-3 items-end gap-2 h-52 text-center">
+            <!-- 2nd Place: Ramesh -->
             <div class="flex flex-col items-center h-full justify-end min-w-0">
               <p class="text-[11px] font-bold text-white/95 whitespace-nowrap leading-tight">Ramesh</p>
               <p id="podiumCount2" data-target="371" class="font-grotesk font-extrabold text-xs text-white/85 tabular-nums mb-1 leading-tight">0</p>
@@ -574,6 +596,7 @@
               </div>
             </div>
 
+            <!-- 1st Place: Emily + Crown (Clearly taller than #2 with zero overlap) -->
             <div class="flex flex-col items-center h-full justify-end min-w-0">
               <div class="crown-float mb-0.5 text-amber-300 drop-shadow-[0_4px_12px_rgba(251,191,36,0.7)] shrink-0" aria-hidden="true">
                 <svg class="w-5 h-5 mx-auto" viewBox="0 0 24 24" fill="currentColor">
@@ -587,6 +610,7 @@
               </div>
             </div>
 
+            <!-- 3rd Place: Ashma -->
             <div class="flex flex-col items-center h-full justify-end min-w-0">
               <p class="text-[11px] font-bold text-white/95 whitespace-nowrap leading-tight">Ashma</p>
               <p id="podiumCount3" data-target="317" class="font-grotesk font-extrabold text-xs text-white/85 tabular-nums mb-1 leading-tight">0</p>
@@ -661,8 +685,73 @@
         </p>
       </section>
 
-      <!-- STORY 7: TENURE QUIZ -->
+      <!-- STORY 7 (NEW): AVO DROP -->
       <section data-slide="6" class="story-slide justify-between">
+        <div>
+          <span class="glass-pill inline-block px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-lime-200 mb-3">
+            Avo Drop
+          </span>
+          <h2 id="avoHeadline" class="font-grotesk font-extrabold text-xl sm:text-2xl leading-tight text-white opacity-0">
+            This year we sold more than 26,400 scoops of avo
+          </h2>
+        </div>
+
+        <div class="glass-card p-6 my-auto relative overflow-hidden flex flex-col items-center text-center">
+          <div class="absolute -inset-6 bg-lime-300/15 blur-3xl pointer-events-none"></div>
+
+          <!-- Floating Mini Leaf & Mini Avo Accents -->
+          <svg class="avo-orbit absolute top-4 left-5 w-7 h-7 text-lime-300/80 pointer-events-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+          </svg>
+          <svg class="avo-orbit absolute bottom-5 right-5 w-6 h-6 text-emerald-300/75 pointer-events-none" style="animation-delay: 1.2s;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="12" cy="14" r="3.5"/>
+          </svg>
+
+          <!-- Main Stylized Avocado SVG -->
+          <div class="avo-bob relative z-10 mb-4 drop-shadow-[0_14px_28px_rgba(132,204,22,0.45)]">
+            <svg class="w-28 h-32 mx-auto" viewBox="0 0 120 140" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="avoSkin" x1="20" y1="10" x2="100" y2="132" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#4d7c0f"/>
+                  <stop offset="55%" stop-color="#15803d"/>
+                  <stop offset="100%" stop-color="#064e3b"/>
+                </linearGradient>
+                <linearGradient id="avoFlesh" x1="34" y1="28" x2="88" y2="120" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#d9f99d"/>
+                  <stop offset="60%" stop-color="#84cc16"/>
+                  <stop offset="100%" stop-color="#4d7c0f"/>
+                </linearGradient>
+                <radialGradient id="avoPit" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#b45309"/>
+                  <stop offset="65%" stop-color="#78350f"/>
+                  <stop offset="100%" stop-color="#451a03"/>
+                </radialGradient>
+              </defs>
+              <path d="M60 10C41 10 20 58 20 92C20 116 37 131 60 131C83 131 100 116 100 92C100 58 79 10 60 10Z" fill="url(#avoSkin)" stroke="#bef264" stroke-opacity="0.35" stroke-width="2"/>
+              <path d="M60 22C46 22 31 62 31 90C31 109 44 121 60 121C76 121 89 109 89 90C89 62 74 22 60 22Z" fill="url(#avoFlesh)"/>
+              <circle cx="60" cy="89" r="20" fill="url(#avoPit)"/>
+              <ellipse cx="53" cy="82" rx="5.5" ry="3.5" transform="rotate(-25 53 82)" fill="#fde68a" fill-opacity="0.45"/>
+            </svg>
+          </div>
+
+          <p id="avoCounter" data-target="26400" data-suffix="+" class="font-display text-[clamp(3.1rem,12vw,4.4rem)] text-lime-200 leading-none tabular-nums">
+            0+
+          </p>
+          <p class="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-100/85">
+            Scoops Served
+          </p>
+        </div>
+
+        <div class="flex justify-center relative z-30">
+          <div id="avoWeightPill" class="glass-pill px-5 py-2.5 text-sm font-extrabold text-lime-200 border-lime-300/40 bg-lime-400/15 opacity-0">
+            That’s around 1.32 tonnes
+          </div>
+        </div>
+      </section>
+
+      <!-- STORY 8: TENURE QUIZ (BEFORE CARINA REVEAL) -->
+      <section data-slide="7" class="story-slide justify-between">
         <div>
           <span class="glass-pill inline-block px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200 mb-3">
             Quiz 03 • Tenure Poll
@@ -702,8 +791,8 @@
         </div>
       </section>
 
-      <!-- STORY 8: TENURE SPOTLIGHT -->
-      <section data-slide="7" class="story-slide justify-between">
+      <!-- STORY 9: TENURE SPOTLIGHT (CARINA + SCROLLING CALENDAR TO 2021) -->
+      <section data-slide="8" class="story-slide justify-between">
         <div>
           <span class="glass-pill inline-block px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200 mb-3">
             Tenure Spotlight
@@ -722,6 +811,7 @@
             Carina
           </p>
 
+          <!-- Scrolling Calendar Year Roller -->
           <div class="rounded-2xl bg-black/40 border border-lime-300/25 px-4 py-4 mb-4 text-center shadow-inner relative overflow-hidden">
             <div class="flex items-center justify-center gap-2 mb-2">
               <span class="w-2 h-2 rounded-full bg-lime-300 animate-pulse"></span>
@@ -750,8 +840,8 @@
         </p>
       </section>
 
-      <!-- STORY 9: OUTRO & SHARE -->
-      <section data-slide="8" class="story-slide justify-between">
+      <!-- STORY 10: OUTRO & SHARE -->
+      <section data-slide="9" class="story-slide justify-between">
         <div class="pt-2">
           <span class="glass-pill inline-block px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-rose-200 mb-3">
             Finale • THISBOWL Parramatta
@@ -789,81 +879,6 @@
         </div>
       </section>
 
-      <!-- HIDDEN ADMIN ANALYTICS DASHBOARD (Unlocked via 6 clicks on #finalQuizScore) -->
-      <aside id="adminDashboard" aria-hidden="true">
-        <div class="flex items-center justify-between gap-2 mb-5">
-          <div>
-            <span class="glass-pill inline-block px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200 mb-1.5">
-              Locked Admin View
-            </span>
-            <h2 class="font-display text-3xl text-white leading-none">
-              Site Analytics
-            </h2>
-          </div>
-          <button id="closeDashboardBtn" type="button" class="glass-pill px-3.5 py-2 text-xs font-bold text-white hover:bg-white/20 active:scale-95 transition cursor-pointer">
-            Close
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 mb-3">
-          <div class="glass-card p-4 border-rose-300/30">
-            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-rose-200/90 mb-1">
-              Total Visits
-            </p>
-            <p id="dashTotalVisits" class="font-display text-4xl text-white leading-none">
-              —
-            </p>
-            <p id="dashTotalSource" class="text-[10px] text-white/60 mt-1.5 font-medium">
-              Syncing…
-            </p>
-          </div>
-
-          <div class="glass-card p-4 border-violet-300/30">
-            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-200/90 mb-1">
-              Unique Users
-            </p>
-            <p id="dashUniqueUsers" class="font-display text-4xl text-white leading-none">
-              —
-            </p>
-            <p id="dashUniqueSource" class="text-[10px] text-white/60 mt-1.5 font-medium">
-              Syncing…
-            </p>
-          </div>
-        </div>
-
-        <div class="glass-card p-4 space-y-3 mb-3">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-white/75 font-medium">Local Browser Visits</span>
-            <span id="dashLocalVisits" class="font-grotesk font-bold text-white tabular-nums">0</span>
-          </div>
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-white/75 font-medium">Wrapped Completions (Local)</span>
-            <span id="dashCompletions" class="font-grotesk font-bold text-emerald-300 tabular-nums">0</span>
-          </div>
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-white/75 font-medium">Visitor ID</span>
-            <span id="dashVisitorId" class="font-mono text-[10px] text-amber-200 truncate max-w-[140px]">—</span>
-          </div>
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-white/75 font-medium">Last Visit</span>
-            <span id="dashLastVisit" class="text-[11px] text-white/85 font-medium">—</span>
-          </div>
-        </div>
-
-        <div class="glass-card p-3.5 text-[11px] leading-relaxed text-white/75 mb-4">
-          <strong class="text-white/95">GitHub Pages Static Mode:</strong> Global counts sync via <span class="font-mono text-white/90">countapi.mileshilliard.com</span>. If an ad-blocker blocks the API, this panel gracefully displays your local browser metrics.
-        </div>
-
-        <div class="mt-auto grid grid-cols-2 gap-2.5">
-          <button id="refreshDashBtn" type="button" class="py-3 rounded-xl bg-white/15 border border-white/25 text-white font-grotesk font-bold text-xs hover:bg-white/25 active:scale-[0.98] transition cursor-pointer">
-            Refresh Stats
-          </button>
-          <button id="resetLocalDashBtn" type="button" class="py-3 rounded-xl bg-rose-500/20 border border-rose-300/35 text-rose-200 font-grotesk font-bold text-xs hover:bg-rose-500/30 active:scale-[0.98] transition cursor-pointer">
-            Reset Local
-          </button>
-        </div>
-      </aside>
-
       <!-- Toast Message -->
       <div id="toastMsg" class="toast-msg glass-pill px-4 py-2 text-xs font-bold text-white shadow-xl">
         Summary copied!
@@ -879,7 +894,7 @@
       {
         storyBg: 'radial-gradient(circle at 15% 15%, #ff6b6b 0%, transparent 55%), radial-gradient(circle at 85% 85%, #ff9f43 0%, transparent 55%), linear-gradient(160deg, #0b0d12 0%, #161822 100%)',
         ambientBg: 'linear-gradient(135deg, #ff6b6b 0%, #161822 50%, #ff9f43 100%)',
-        duration: 11000
+        duration: 12000
       },
       {
         storyBg: 'radial-gradient(circle at 80% 20%, #38bdf8 0%, transparent 55%), radial-gradient(circle at 20% 80%, #6366f1 0%, transparent 55%), linear-gradient(160deg, #0c1222 0%, #111827 100%)',
@@ -889,7 +904,7 @@
       {
         storyBg: 'radial-gradient(circle at 20% 20%, #f59e0b 0%, transparent 55%), radial-gradient(circle at 80% 80%, #ea580c 0%, transparent 55%), linear-gradient(160deg, #1c1108 0%, #0f172a 100%)',
         ambientBg: 'linear-gradient(135deg, #f59e0b 0%, #1c1108 50%, #ea580c 100%)',
-        duration: 15500
+        duration: 12500
       },
       {
         storyBg: 'radial-gradient(circle at 20% 20%, #a855f7 0%, transparent 55%), radial-gradient(circle at 80% 85%, #ec4899 0%, transparent 55%), linear-gradient(160deg, #150b24 0%, #0b0d12 100%)',
@@ -899,12 +914,17 @@
       {
         storyBg: 'radial-gradient(circle at 85% 15%, #f43f5e 0%, transparent 55%), radial-gradient(circle at 15% 85%, #fbbf24 0%, transparent 55%), linear-gradient(160deg, #1b0b12 0%, #0f172a 100%)',
         ambientBg: 'linear-gradient(135deg, #f43f5e 0%, #1b0b12 50%, #fbbf24 100%)',
-        duration: 11000
+        duration: 15000
       },
       {
         storyBg: 'radial-gradient(circle at 15% 20%, #84cc16 0%, transparent 55%), radial-gradient(circle at 85% 80%, #10b981 0%, transparent 55%), linear-gradient(160deg, #071913 0%, #0f172a 100%)',
         ambientBg: 'linear-gradient(135deg, #84cc16 0%, #071913 50%, #10b981 100%)',
-        duration: 16500
+        duration: 20000
+      },
+      {
+        storyBg: 'radial-gradient(circle at 20% 18%, #a3e635 0%, transparent 55%), radial-gradient(circle at 82% 84%, #059669 0%, transparent 55%), linear-gradient(160deg, #061c12 0%, #0d2618 100%)',
+        ambientBg: 'linear-gradient(135deg, #a3e635 0%, #061c12 50%, #10b981 100%)',
+        duration: 15500
       },
       {
         storyBg: 'radial-gradient(circle at 25% 20%, #10b981 0%, transparent 55%), radial-gradient(circle at 80% 80%, #06b6d4 0%, transparent 55%), linear-gradient(160deg, #051c17 0%, #0c1222 100%)',
@@ -937,6 +957,7 @@
     let quiz3Answered = false;
     let podiumAnimated = false;
     let volumeAnimated = false;
+    let avoAnimated = false;
     let calendarAnimated = false;
     const quizScores = { quiz1Options: 0, quiz2Options: 0, quiz3Options: 0 };
 
@@ -951,166 +972,6 @@
       progressBarsEl.appendChild(track);
       return fill;
     });
-
-    // =========================================================================
-    // GITHUB PAGES ANALYTICS & HIDDEN DASHBOARD (6-CLICK LOCK)
-    // =========================================================================
-    const ANALYTICS = (() => {
-      const NAMESPACE = 'thisbowl-parramatta-2026-wrapped';
-      const API_BASE = 'https://countapi.mileshilliard.com/api/v1';
-      const STORAGE_KEY = 'tb_parra_wrapped_stats_v1';
-
-      function loadLocal() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch {}
-        return {
-          visitorId: null,
-          localVisits: 0,
-          completions: 0,
-          lastVisit: null,
-          globalVisitsCache: null,
-          globalUniqueCache: null
-        };
-      }
-
-      function saveLocal(data) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch {}
-      }
-
-      function makeId() {
-        return 'usr_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      }
-
-      async function hitGlobal(counterKey) {
-        const res = await fetch(`${API_BASE}/hit/${NAMESPACE}-${counterKey}`);
-        if (!res.ok) throw new Error('API unavailable');
-        const json = await res.json();
-        return Number(json.value);
-      }
-
-      async function getGlobal(counterKey) {
-        const res = await fetch(`${API_BASE}/get/${NAMESPACE}-${counterKey}`);
-        if (!res.ok) throw new Error('API unavailable');
-        const json = await res.json();
-        return Number(json.value);
-      }
-
-      async function recordVisit() {
-        const stats = loadLocal();
-        const isNewUser = !stats.visitorId;
-        if (isNewUser) stats.visitorId = makeId();
-
-        stats.localVisits += 1;
-        stats.lastVisit = new Date().toLocaleString();
-        saveLocal(stats);
-
-        try {
-          const total = await hitGlobal('visits');
-          stats.globalVisitsCache = total;
-          if (isNewUser) {
-            const unique = await hitGlobal('unique');
-            stats.globalUniqueCache = unique;
-          } else {
-            const unique = await getGlobal('unique').catch(() => stats.globalUniqueCache);
-            if (unique !== null) stats.globalUniqueCache = unique;
-          }
-          saveLocal(stats);
-        } catch {
-          // Offline / ad-blocked: fallback silently to local stats
-        }
-      }
-
-      function recordCompletion() {
-        const stats = loadLocal();
-        stats.completions += 1;
-        saveLocal(stats);
-      }
-
-      async function renderDashboard() {
-        const stats = loadLocal();
-        const totalEl = document.getElementById('dashTotalVisits');
-        const totalSrcEl = document.getElementById('dashTotalSource');
-        const uniqueEl = document.getElementById('dashUniqueUsers');
-        const uniqueSrcEl = document.getElementById('dashUniqueSource');
-
-        document.getElementById('dashLocalVisits').textContent = stats.localVisits.toLocaleString();
-        document.getElementById('dashCompletions').textContent = stats.completions.toLocaleString();
-        document.getElementById('dashVisitorId').textContent = stats.visitorId || '—';
-        document.getElementById('dashLastVisit').textContent = stats.lastVisit || '—';
-
-        try {
-          const [gTotal, gUnique] = await Promise.all([
-            getGlobal('visits'),
-            getGlobal('unique')
-          ]);
-          stats.globalVisitsCache = gTotal;
-          stats.globalUniqueCache = gUnique;
-          saveLocal(stats);
-          totalEl.textContent = gTotal.toLocaleString();
-          totalSrcEl.textContent = 'Live global count';
-          uniqueEl.textContent = gUnique.toLocaleString();
-          uniqueSrcEl.textContent = 'Live unique browsers';
-        } catch {
-          totalEl.textContent = (stats.globalVisitsCache ?? stats.localVisits).toLocaleString();
-          totalSrcEl.textContent = stats.globalVisitsCache !== null ? 'Cached global' : 'Local browser only';
-          uniqueEl.textContent = (stats.globalUniqueCache ?? 1).toLocaleString();
-          uniqueSrcEl.textContent = stats.globalUniqueCache !== null ? 'Cached global' : 'Local browser only';
-        }
-      }
-
-      function resetLocal() {
-        try { localStorage.removeItem(STORAGE_KEY); } catch {}
-        recordVisit().then(renderDashboard);
-      }
-
-      return { recordVisit, recordCompletion, renderDashboard, resetLocal };
-    })();
-
-    // Secret 6-click trigger on #finalQuizScore
-    (() => {
-      const scoreTrigger = document.getElementById('finalQuizScore');
-      const dashboard = document.getElementById('adminDashboard');
-      const closeBtn = document.getElementById('closeDashboardBtn');
-      const refreshBtn = document.getElementById('refreshDashBtn');
-      const resetBtn = document.getElementById('resetLocalDashBtn');
-
-      let clickCount = 0;
-      let resetTimer = null;
-
-      scoreTrigger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        clickCount += 1;
-        clearTimeout(resetTimer);
-        if (clickCount >= 6) {
-          clickCount = 0;
-          dashboard.classList.add('is-open');
-          dashboard.setAttribute('aria-hidden', 'false');
-          ANALYTICS.renderDashboard();
-        } else {
-          resetTimer = setTimeout(() => { clickCount = 0; }, 3500);
-        }
-      });
-
-      closeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dashboard.classList.remove('is-open');
-        dashboard.setAttribute('aria-hidden', 'true');
-      });
-
-      refreshBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        ANALYTICS.renderDashboard();
-      });
-
-      resetBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        ANALYTICS.resetLocal();
-      });
-    })();
 
     // =========================================================================
     // WEB AUDIO API — PUMPED-UP SYNTH PULSE & QUIZ SFX
@@ -1348,6 +1209,42 @@
       requestAnimationFrame(frame);
     }
 
+    function animateAvo() {
+      const counter = document.getElementById('avoCounter');
+      const headline = document.getElementById('avoHeadline');
+      const pill = document.getElementById('avoWeightPill');
+      if (!counter || !headline || !pill) return;
+
+      headline.classList.remove('avo-pop-in');
+      pill.classList.remove('avo-pop-in');
+      headline.classList.add('opacity-0');
+      pill.classList.add('opacity-0');
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          headline.classList.add('avo-pop-in');
+          setTimeout(() => pill.classList.add('avo-pop-in'), 260);
+        });
+      });
+
+      if (avoAnimated) {
+        counter.textContent = Number(counter.dataset.target || 26400).toLocaleString() + (counter.dataset.suffix || '+');
+        return;
+      }
+      avoAnimated = true;
+      const target = Number(counter.dataset.target || 26400);
+      const suffix = counter.dataset.suffix || '+';
+      const start = performance.now();
+      const duration = 1150;
+      function frame(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        counter.textContent = Math.round(target * eased).toLocaleString() + suffix;
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
     function animateCalendar() {
       const track = document.getElementById('yearRollerTrack');
       const reveal = document.getElementById('tenureDurationReveal');
@@ -1408,7 +1305,7 @@
     function isSlideLockedForward(idx) {
       if (idx === 1 && !quiz1Answered) return true;
       if (idx === 3 && !quiz2Answered) return true;
-      if (idx === 6 && !quiz3Answered) return true;
+      if (idx === 7 && !quiz3Answered) return true;
       return false;
     }
 
@@ -1428,16 +1325,15 @@
 
       if (currentIndex === 2) animateVolume();
       if (currentIndex === 4) animatePodium();
-      if (currentIndex === 7) animateCalendar();
-      if (currentIndex === 8) {
-        animateFinalScore();
-        ANALYTICS.recordCompletion();
-      }
+      if (currentIndex === 6) animateAvo();
+      if (currentIndex === 8) animateCalendar();
+      if (currentIndex === 9) animateFinalScore();
     }
 
     // =========================================================================
     // SCRAPBOOK 3-ROW MARQUEE (20 INDIVIDUAL PHOTO LINKS)
     // =========================================================================
+    // All 20 Google Drive links converted to direct thumbnail URLs
     const SCRAPBOOK_PHOTOS = [
       { url: 'https://drive.google.com/thumbnail?id=1BTrvhkzyvsQ8WBecBKq7o5oN3O6dhqMB&sz=w800', label: 'Roll #1' },
       { url: 'https://drive.google.com/thumbnail?id=18x1pOeb3UA0jG3wPHZZox-ORpvQf_nCC&sz=w800', label: 'Roll #2' },
@@ -1493,6 +1389,7 @@
         const track = document.createElement('div');
         track.className = `marquee-track ${rowClasses[rowIdx]}`;
 
+        // Duplicate items once for seamless infinite loop
         [...items, ...items].forEach((item, idx) => {
           const card = document.createElement('div');
           card.className = 'marquee-card';
@@ -1520,7 +1417,7 @@
     }
 
     // =========================================================================
-    // QUIZ LOGIC
+    // QUIZ LOGIC (5 PTS EACH, CONFEDERATION + SOUND EFFECTS)
     // =========================================================================
     function enableNextButton(btnId) {
       const btn = document.getElementById(btnId);
@@ -1573,17 +1470,28 @@
     }
 
     setupQuiz(
-      'quiz1Options', 'C', 'quiz1Status', 'quiz1Next',
+      'quiz1Options',
+      'C',
+      'quiz1Status',
+      'quiz1Next',
       'Salmon O.G. took the crown — 27,600+ bowls mixed this year!',
       (v) => { quiz1Answered = v; }
     );
+
     setupQuiz(
-      'quiz2Options', 'C', 'quiz2Status', 'quiz2Next',
+      'quiz2Options',
+      'C',
+      'quiz2Status',
+      'quiz2Next',
       'Emily worked the most shifts with 404 — a <strong>33-shift lead</strong> over Ramesh (371).',
       (v) => { quiz2Answered = v; }
     );
+
     setupQuiz(
-      'quiz3Options', 'C', 'quiz3Status', 'quiz3Next',
+      'quiz3Options',
+      'C',
+      'quiz3Status',
+      'quiz3Next',
       'Carina has been with THISBOWL Parramatta the longest.',
       (v) => { quiz3Answered = v; }
     );
@@ -1598,7 +1506,7 @@
     });
     document.getElementById('quiz3Next').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (quiz3Answered) goToSlide(7);
+      if (quiz3Answered) goToSlide(8);
     });
 
     function animatePodium() {
@@ -1635,6 +1543,7 @@
         });
         if (p < 1) requestAnimationFrame(frame);
       }
+
       requestAnimationFrame(frame);
     }
 
@@ -1642,18 +1551,22 @@
       e.stopPropagation();
       audio.toggleMute();
     });
+
     document.getElementById('restartBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       goToSlide(0);
     });
+
     document.getElementById('replayBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       goToSlide(0);
     });
+
     document.getElementById('tapPrev').addEventListener('click', () => {
       audio.unlock();
       goToSlide(currentIndex - 1);
     });
+
     document.getElementById('tapNext').addEventListener('click', () => {
       audio.unlock();
       goToSlide(currentIndex + 1);
@@ -1681,7 +1594,6 @@
 
     // Keyboard Left/Right navigation
     window.addEventListener('keydown', (e) => {
-      if (document.getElementById('adminDashboard').classList.contains('is-open')) return;
       if (e.key === 'ArrowRight') {
         audio.unlock();
         goToSlide(currentIndex + 1);
@@ -1692,7 +1604,6 @@
     });
 
     // Init
-    ANALYTICS.recordVisit();
     renderScrapbook();
     storyFrame.style.setProperty('--story-grad', STORIES[0].storyBg);
     ambientBackdrop.style.setProperty('--ambient-grad', STORIES[0].ambientBg);
